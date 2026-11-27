@@ -327,13 +327,14 @@ function explore(clientX){settleAnimation();draw(fingerRatio(clientX),true);}
 plot.addEventListener('contextmenu',e=>e.preventDefault());
 plot.addEventListener('pointerdown',e=>{
  if(gesture||e.button!==0||!e.isPrimary)return;
- e.preventDefault();stopInertia();settleAnimation();plot.setPointerCapture(e.pointerId);
+ e.preventDefault();stopInertia();settleAnimation();draw(1,false);plot.setPointerCapture(e.pointerId);
  gesture={id:e.pointerId,mode:'pending',x:e.clientX,y:e.clientY,lastX:e.clientX,lastTime:performance.now(),startEnd:end,velocity:0,timer:0};plot.dataset.gesture='pending';
  const id=e.pointerId;
  gesture.timer=setTimeout(()=>{if(!gesture||gesture.id!==id||gesture.mode!=='pending')return;gesture.mode='select';plot.dataset.gesture='select';explore(gesture.lastX);},HOLD_MS);
 });
 window.addEventListener('pointermove',e=>{
- if(!gesture){if(e.pointerType==='mouse'&&e.target===plot){stopInertia();explore(e.clientX);}return;}
+ // Inspection starts only after a held press; hover must not stop scrolling or select a date.
+ if(!gesture)return;
  if(e.pointerId!==gesture.id)return;
  const g=gesture,now=performance.now();
  if(g.mode==='pending'&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>MOVE_SLOP){clearTimeout(g.timer);g.mode='pan';plot.dataset.gesture='pan';}
@@ -361,7 +362,6 @@ function finish(e){
 }
 window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
 plot.addEventListener('lostpointercapture',e=>{if(gesture&&e.pointerId===gesture.id){cancelGesture();draw(1,false);}});
-plot.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!gesture){settleAnimation();draw(1,false);}});
 window.addEventListener('blur',()=>{cancelGesture();stopInertia();settleAnimation();updateView();});
 plot.addEventListener('keydown',e=>{
  if(!['ArrowLeft','ArrowRight','Escape'].includes(e.key))return;e.preventDefault();stopInertia();settleAnimation();
