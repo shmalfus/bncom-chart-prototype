@@ -3,7 +3,7 @@
 Interactive mobile stock chart prototype. Prices and history are demonstration data.
 
 - Swipe horizontally to browse history.
-- Hold for 350 ms, then drag to inspect a price and date.
+- Hold for 175 ms, then drag to inspect a price and date.
 - Switch periods with the buttons below the chart.
 - The vertical scale updates synchronously with the visible curve.
 
